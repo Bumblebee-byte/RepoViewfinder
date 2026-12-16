@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepoViewfinder · Daily review</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong><svg viewBox="0 0 36 32" width="34" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 8H9L13 3H23L27 8H33V28H3Z" stroke-linejoin="round"/><circle cx="18" cy="17" r="6"/></svg>RepoViewfinder</strong>
+<nav><a href="#today">Daily review</a><a href="#repos">Repositories</a><a href="#discover">Discover</a><a href="#saved">Saved</a></nav>
+<button id="settings">Account</button></header>
+<main><div id="notice" role="status"></div><div id="view"></div></main>
+<dialog><form><h2>GitHub account</h2><label>Public username<input required maxlength="39" pattern="[a-zA-Z0-9][a-zA-Z0-9\-]*"></label><p>Saved only in this browser. No token required.</p><button class="primary">Apply</button> <button type="button" id="cancel">Cancel</button></form></dialog>
+<script type="module" src="app.js"></script></body></html>
