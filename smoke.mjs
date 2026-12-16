@@ -29,6 +29,7 @@ try{
  await wait(1500)
  assert.ok(await run("document.querySelector('#login').offsetWidth>0 && !document.querySelector('main').offsetWidth"))
  assert.equal(await run("localStorage.length+sessionStorage.length"),0)
+ assert.equal(await run("Array.from(document.querySelectorAll('[data-login]'),b=>b.dataset.login).join(',')"),'github,custom:vercel')
  if(process.env.SITE){
    console.log('Production sign-in screen passed')
    ws.close()
@@ -60,5 +61,6 @@ assert.ok(await run("document.querySelector('.file')"))
  console.log('Passed')
  ws.close()
 }}finally{chrome.kill();server.close()}
+
 
 

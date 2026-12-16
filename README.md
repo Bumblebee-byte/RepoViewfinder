@@ -33,9 +33,9 @@ Visit [localhost:8000](http://localhost:8000). Any static server serving the `pu
 
 ## Authentication and storage
 
-Sign in with GitHub in a popup. The application uses Supabase Auth with PKCE. A short-lived session lives only in page memory. Reloading or closing the page ends local access. Use **Sign out** to end the Supabase session explicitly. Supabase Auth maintains identity and sign-in records.
+Sign in with GitHub or Vercel in a new tab. For Vercel accounts, choose the public GitHub profile to view in Settings. The application uses Supabase Auth with PKCE. A short-lived session lives only in page memory. Reloading or closing the page ends local access. Use **Sign out** to end the Supabase session explicitly. Supabase Auth maintains identity and sign-in records.
 
-For a separate installation, apply the SQL files in `supabase/migrations` in order, configure the GitHub provider with the exact Supabase callback, and set the site URL to your deployment origin. Use your own Supabase URL and publishable key in `public/auth.js` and update the connection allowlist in `vercel.json`. Keep OAuth secrets in the provider dashboard. Never use a service-role key in the client.
+For a separate installation, apply the SQL files in `supabase/migrations` in order, configure GitHub and a custom OIDC provider named `custom:vercel` (issuer `https://vercel.com`, scopes `openid, email`) with the exact Supabase callback, and set the site URL to your deployment origin. Use your own Supabase URL and publishable key in `public/auth.js` and update the connection allowlist in `vercel.json`. Keep OAuth secrets in the provider dashboard. Never use a service-role key in the client.
 
 ## Test and deploy
 
@@ -48,5 +48,6 @@ For Vercel, import this repository as a static project with no build command. [v
 - The browser reads the public GitHub REST API directly. Private repositories, uncommitted files and unpushed changes are outside its scope.
 - The workspace loads up to 100 repositories. Activity includes all authors on the default branches of the ten most recently pushed repositories, up to 100 commits per repository.
 - Supabase saves preferences, extra repository metadata and saved items per user. Row-level security restricts each account to its own record. Public API responses stay in memory only. Review data is cached for 15 minutes and discovery for one hour. Repeated refreshes can hit GitHub's unauthenticated rate limits.
+
 
 

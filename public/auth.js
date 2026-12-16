@@ -5,7 +5,7 @@ const channel=new BroadcastChannel('rv-login-v1')
 const params=new URLSearchParams(location.search)
 const status=document.querySelector('#login-status')
 const encode=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
-let verifier, popup, token, pending=Promise.resolve()
+let verifier, token, pending=Promise.resolve()
 async function request(path,method='GET',body){
   const headers={apikey,'Content-Type':'application/json'}
   if(token)headers.Authorization='Bearer '+token
@@ -27,7 +27,7 @@ async function start(provider){
   const child=window.open('about:blank','_blank')
   if(!child){status.textContent='Allow pop-ups for sign-in and try again.';return}
   child.opener=null
-  popup=child
+
   verifier=encode(crypto.getRandomValues(new Uint8Array(48)))
   const challenge=encode(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))
   const query=new URLSearchParams({provider,redirect_to:location.origin+'/',code_challenge:challenge,code_challenge_method:'s256'})
@@ -35,6 +35,7 @@ async function start(provider){
   status.textContent='Complete sign-in in the new tab.'
 }
 async function finish({data}){
+  if(verifier&&data?.cancelled){status.textContent='Sign-in was cancelled or rejected. Try again.';return}
   if(!verifier||typeof data?.code!=='string'||!data.code||token)return
   const proof=verifier
   verifier=null
@@ -58,7 +59,7 @@ async function finish({data}){
 }
 if(params.has('code')||params.has('error')){
   history.replaceState(null,'','/')
-  channel.postMessage({code:params.get('code')})
+  channel.postMessage({code:params.get('code'),cancelled:params.has('error')})
   status.textContent=params.has('code')?'Return to the original tab.':'Authorization was cancelled. Please retry.'
   window.close()
 }else{
@@ -70,6 +71,7 @@ document.querySelector('#logout').onclick=async()=>{
   try{await request('/auth/v1/logout?scope=local','POST')}finally{token=null;location.replace('/')}
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.replace('/')})
+
 
 
 
