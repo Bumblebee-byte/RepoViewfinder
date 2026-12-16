@@ -25,7 +25,7 @@ export function library({sync,extras,api,escape:e,github,link,title,view,user,re
   const [lang,branch,state]=Array.from(view.querySelectorAll('select'),s=>s.value)
   const filtered=all.filter(r=>(!lang||lang===r.language)&&(!branch||branch===r.default_branch)&&(!state||status(r)===state)&&r.full_name.toLowerCase().includes(q('input').value.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name)*(ascending?1:-1))
   rows.className=grid?'tiles':''
-  rows.innerHTML=(grid?'':'<div class="record head"><button id="sort">Name '+(ascending?'↑':'↓')+'</button><b>Branch</b><b>Status</b><b>Open items</b><b>Last push</b></div>')+filtered.map(r=>'<button class="record" data-id="'+r.id+'"><span class="project">'+folder+'<span><b>'+e(r.name)+'</b><small><i style="background:'+({JavaScript:'#e9bb19',TypeScript:'#1563cf',HTML:'#e45037',Python:'#3572a5'}[r.language]||'#8742cd')+'"></i>'+e(r.language||'Other')+'</small></span></span><span><span class="branch">⑂　'+e(r.default_branch)+'</span></span><span><em class="'+status(r)+'">'+status(r)+'</em></span><span class="issues">'+(r.open_issues_count||'—')+'</span><span>'+new Date(r.pushed_at).toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'})+'　⋯</span></button>').join('')
+  rows.innerHTML=(grid?'':'<div class="record head"><button id="sort">Name '+(ascending?'↑':'↓')+'</button><b>Branch</b><b>Status</b><b>Open items</b><b>Last push</b></div>')+filtered.map(r=>'<button class="record" data-id="'+r.id+'"><span class="project">'+folder+'<span><b>'+e(r.name)+'</b><small><i style="background:'+({JavaScript:'#e9bb19',TypeScript:'#1563cf',HTML:'#e45037',Python:'#3572a5'}[r.language]||'#8742cd')+'"></i>'+e(r.language||'Other')+'</small></span></span><span><span class="branch">⑂　'+e(r.default_branch)+'</span></span><span><em class="'+status(r)+'">'+status(r)+'</em></span><span class="issues">'+e(r.open_issues_count||'—')+'</span><span>'+new Date(r.pushed_at).toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'})+'　⋯</span></button>').join('')
   if(!filtered.length){rows.innerHTML='<p class="empty">No matching repositories.</p>';detail.innerHTML='';return}
   show(filtered.includes(selected)?selected:filtered[0])
  }
@@ -48,5 +48,6 @@ export function library({sync,extras,api,escape:e,github,link,title,view,user,re
  }
  draw()
 }
+
 
 

@@ -101,11 +101,12 @@ function sync(){
  return save({user,topic,saved,extras:extras.map(r=>Object.fromEntries(fields.map(k=>[k,r[k]])))})
 }
 export function boot(prefs){
- if(/^[a-z0-9-]{1,39}$/i.test(prefs.user))user=prefs.user
+ if(typeof prefs.user==='string'&&/^[a-z0-9-]{1,39}$/i.test(prefs.user))user=prefs.user
  if(topics.includes(prefs.topic))topic=prefs.topic
- if(Array.isArray(prefs.saved))saved.push(...prefs.saved.filter(i=>/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+(\/issues\/\d+)?$/.test(i?.url)))
- if(Array.isArray(prefs.extras))extras.push(...prefs.extras.filter(r=>Number.isSafeInteger(r?.id)&&/^[\w.-]+\/[\w.-]+$/.test(r.full_name)&&typeof r.name==='string'))
+ if(Array.isArray(prefs.saved))saved.push(...prefs.saved.filter(i=>typeof i?.url==='string'&&/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+(\/issues\/\d+)?$/.test(i?.url)))
+ if(Array.isArray(prefs.extras))extras.push(...prefs.extras.filter(r=>Number.isSafeInteger(r?.id)&&typeof r.full_name==="string"&&/^[\w.-]+\/[\w.-]+$/.test(r.full_name)&&typeof r.name==='string'))
  load()
  discover()
  setInterval(()=>discover(true),3600000)
 }
+
