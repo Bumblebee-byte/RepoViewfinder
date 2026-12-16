@@ -17,7 +17,7 @@ RepoViewfinder brings public GitHub repositories, recent changes and contributio
 
 Choose a topic in **Discover**. **Try** shows repositories with at least six stars and a push in the last 30 days. **Build** searches for unassigned, open issues labeled `good first issue` updated within 14 days. Read the issue and contribution guidelines before starting work.
 
-Save a project or issue to revisit it under **Saved**. Discovery refreshes hourly while the page is running. Browsers may pause background tabs.
+Save a project or issue to revisit it under **Saved** until reload. Discovery refreshes hourly while the page is running. Browsers may pause background tabs.
 
 ## Run locally
 
@@ -41,4 +41,5 @@ For Vercel, import this repository as a static project with no build command. [v
 
 - The browser reads the public GitHub REST API directly. Private repositories, uncommitted files and unpushed changes are outside its scope.
 - The workspace loads up to 100 repositories. Activity includes all authors on the default branches of the ten most recently pushed repositories, up to 100 commits per repository.
-- Preferences, saved items and cached responses stay in the current browser. Review data is cached for 15 minutes and discovery for one hour. Repeated refreshes can hit GitHub's unauthenticated rate limits.
+- Preferences, saved items and responses live in page memory only and reset on reload. Review data is cached for 15 minutes and discovery for one hour. Repeated refreshes can hit GitHub's unauthenticated rate limits.
+

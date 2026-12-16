@@ -1,5 +1,5 @@
-export function library({api,escape:e,github,link,title,view,user,repos,render}){
- const extras=JSON.parse(localStorage['extra:'+user]||'[]')
+export function library({extras,api,escape:e,github,link,title,view,user,repos,render}){
+
  const all=[...new Map([...repos,...extras].map(r=>[r.full_name,r])).values()]
  const options=(key,label)=>'<select aria-label="'+label+'"><option value="">All '+label+'</option>'+[...new Set(all.map(r=>r[key]).filter(Boolean))].map(x=>'<option>'+e(x)+'</option>').join('')+'</select>'
  view.innerHTML=title('Repositories','Public GitHub repositories in your workspace','<button class="primary" id="add">＋ Add Repository ﹀</button>')+
@@ -42,9 +42,10 @@ export function library({api,escape:e,github,link,title,view,user,repos,render})
   if(!/^[\w-]+\/[\w.-]+$/.test(name))return alert('Enter a GitHub owner and repository name.')
   try{
    const r=await api('repos/'+name)
-   if(!all.some(x=>x.id===r.id))localStorage['extra:'+user]=JSON.stringify([...extras,r])
+   if(!all.some(x=>x.id===r.id))extras.push(r)
    render()
   }catch(err){alert(err.message)}
  }
  draw()
 }
+

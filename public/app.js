@@ -1,25 +1,25 @@
 import {library} from './library.js'
 const $ = s => document.querySelector(s)
 const view = $('#view'), notice = $('#notice')
-const user = localStorage.user || 'Bumblebee-byte'
+let user = 'Bumblebee-byte'
 const escape = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const date = d => new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})
 const ago = n => {const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-n); return d}
 const days = Array.from({length:7},(_,i)=>ago(6-i))
-const saved = JSON.parse(localStorage.getItem('pins:'+user)||'[]')
-let repos=[], commits=[], ideas=[], topic=localStorage.topic||'developer-tools', loading=true, failure='', discovering=false, discoveryError=''
+const responses=new Map(), extras=[]; const saved = []
+let repos=[], commits=[], ideas=[], topic='developer-tools', loading=true, failure='', discovering=false, discoveryError=''
 const page = () => location.hash.slice(1)||'repos'
 const github = (r,suffix='') => 'https://github.com/'+r.full_name.split('/').map(encodeURIComponent).join('/')+suffix
 const link = (url,label) => '<a class="btn" rel="noopener" target="_blank" href="'+escape(url)+'">'+escape(label)+' ↗</a>'
 const title = (name,subtitle,extra='') => '<div class="title"><div><h1>'+name+'</h1><p>'+escape(subtitle)+'</p></div>'+extra+'</div>'
 async function api(path,ttl=900000,refresh=false){
-  const key='git:'+path
-  const cache=JSON.parse(localStorage.getItem(key)||'null')
+  const key=path
+  const cache=responses.get(key)
   if(!refresh && cache?.until>Date.now()) return cache.data
-  const res=await fetch('https://api.github.com/'+path,{signal:AbortSignal.timeout(16000)})
+  const res=await fetch('https://api.github.com/'+path,{cache:'no-store',signal:AbortSignal.timeout(16000)})
   if(!res.ok) throw Error(res.status===404?'Account or repository unavailable':res.status===403||res.status===429?'GitHub rate limit reached. Try again later.':'GitHub returned '+res.status)
   const data=res.status===204?[]:await res.json()
-  try{localStorage.setItem(key,JSON.stringify({until:Date.now()+ttl,data}))}catch{}
+  responses.set(key,{until:Date.now()+ttl,data})
   return data
 }
 async function load(refresh=false){
@@ -73,9 +73,9 @@ function render(){
   const p=page()
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+p))
   notice.textContent=p==='discover'?discoveryError:p==='saved'?'':loading?'Syncing public GitHub data…':failure
-  if(p==='saved') view.innerHTML=title('Saved','Your shortlist on this device')+(saved.length?cards(saved):'<p class="empty">Save projects and issues from Discover to see them here.</p>')
+  if(p==='saved') view.innerHTML=title('Saved','Your shortlist for this tab')+(saved.length?cards(saved):'<p class="empty">Save projects and issues from Discover to see them here.</p>')
   else if(p==='discover') view.innerHTML=title('Discover','Active projects to try and unassigned issues to build. Updated hourly while open.','<div class="actions"><select aria-label="Topic" '+(discovering?'disabled':'')+'>'+topics.map(t=>'<option '+(topic===t?'selected':'')+'>'+t+'</option>').join('')+'</select><button id="more">↻ Refresh</button></div>')+(discovering?'<p class="empty">Searching GitHub…</p>':ideas.length?cards(ideas):'<p class="empty">No matches. Try another topic.</p>')
-  else if(p==='repos') library({api,escape,github,link,title,view,user,repos,render})
+  else if(p==='repos') library({extras,api,escape,github,link,title,view,user,repos,render})
   else if(p==='activity') view.innerHTML=title('Activity','Latest seven days')+'<section>'+chart()+'</section><section>'+(commits.map(c=>'<a class="item" href="'+escape(c.url)+'">'+escape(c.repo+' · '+c.message)+'</a>').join('')||'No recent commits')+'</section>'
   else view.innerHTML=daily()
 }
@@ -87,17 +87,19 @@ view.onclick=e=>{
   const i=saved.findIndex(s=>s.url===url)
   if(i>=0)saved.splice(i,1)
   else saved.push(ideas.find(s=>s.url===url)||{url,name:url.split('/').pop(),kind:'Repository'})
-  localStorage.setItem('pins:'+user,JSON.stringify(saved)); render()
+  render()
 }
-view.onchange=e=>{if(page()==='discover'&&e.target.matches('select')){topic=localStorage.topic=e.target.value;discover()}}
+view.onchange=e=>{if(page()==='discover'&&e.target.matches('select')){topic=e.target.value;discover()}}
 view.oninput=e=>{if(e.target.id==='search')document.querySelectorAll('.card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'':'none')}
 $('#settings').onclick=()=>{$('dialog input').value=user;$('dialog').showModal()}
 $('#cancel').onclick=()=>$('dialog').close()
-$('form').onsubmit=e=>{e.preventDefault();localStorage.user=$('dialog input').value;location.reload()}
+$('form').onsubmit=e=>{e.preventDefault();user=$('dialog input').value; saved.length=0; extras.length=0; repos=[]; commits=[]; $('dialog').close();load()}
 window.onhashchange=()=>{render();if(page()==='discover'&&!ideas.length)discover()}
 load()
 discover()
 setInterval(()=>{discover(true)},3600000)
+
+
 
 
 
