@@ -1,4 +1,4 @@
-export function library({extras,api,escape:e,github,link,title,view,user,repos,render}){
+export function library({sync,extras,api,escape:e,github,link,title,view,user,repos,render}){
 
  const all=[...new Map([...repos,...extras].map(r=>[r.full_name,r])).values()]
  const options=(key,label)=>'<select aria-label="'+label+'"><option value="">All '+label+'</option>'+[...new Set(all.map(r=>r[key]).filter(Boolean))].map(x=>'<option>'+e(x)+'</option>').join('')+'</select>'
@@ -42,10 +42,11 @@ export function library({extras,api,escape:e,github,link,title,view,user,repos,r
   if(!/^[\w-]+\/[\w.-]+$/.test(name))return alert('Enter a GitHub owner and repository name.')
   try{
    const r=await api('repos/'+name)
-   if(!all.some(x=>x.id===r.id))extras.push(r)
+   if(!all.some(x=>x.id===r.id)){extras.push(r);sync()}
    render()
   }catch(err){alert(err.message)}
  }
  draw()
 }
+
 

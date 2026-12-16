@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RepoViewfinder · Repositories</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="light.css"></head>
-<body>
+<body class="locked"><section id="login"><strong>⌗ RepoViewfinder</strong><h1>Your workspace</h1><p>Review GitHub activity, find open issues and save projects across devices.</p><button class="primary" data-login="github">Continue with GitHub</button><p id="login-status" role="status"></p><small>We store your sign-in record and workspace in Supabase. Refreshing this tab signs you out.</small></section>
 <header><strong><svg viewBox="0 0 36 32" width="34" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12V3H12 M24 3H33V12 M33 20V29H24 M12 29H3V20"/></svg>RepoViewfinder</strong>
 <nav><a href="#today">Workspace</a><a href="#repos">Repositories</a><a href="#activity">Activity</a><a href="#discover">Discover</a><a href="#saved">Saved</a></nav>
-<button id="settings">Settings</button></header>
+<button id="settings">Settings</button><button id="logout">Sign out</button><small id="sync" role="status"></small></header>
 <main><div id="notice" role="status"></div><div id="view"></div></main>
-<dialog><form autocomplete="off"><h2>GitHub account</h2><label>Public username<input required maxlength="39" pattern="[a-zA-Z0-9][a-zA-Z0-9\-]*"></label><p>Applies to this tab only. No token required.</p><button class="primary">Apply</button> <button type="button" id="cancel">Cancel</button></form></dialog>
-<script type="module" src="app.js"></script></body></html>
+<dialog><form autocomplete="off"><h2>GitHub account</h2><label>Public username<input required maxlength="39" pattern="[a-zA-Z0-9][a-zA-Z0-9\-]*"></label><p>Choose a public profile to view. This resets the current saved list.</p><button class="primary">Apply</button> <button type="button" id="cancel">Cancel</button></form></dialog>
+<script type="module" src="auth.js"></script></body></html>
+
 
 

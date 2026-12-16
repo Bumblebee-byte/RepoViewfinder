@@ -1,3 +1,4 @@
+import {save} from './auth.js'
 import {library} from './library.js'
 const $ = s => document.querySelector(s)
 const view = $('#view'), notice = $('#notice')
@@ -73,9 +74,9 @@ function render(){
   const p=page()
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+p))
   notice.textContent=p==='discover'?discoveryError:p==='saved'?'':loading?'Syncing public GitHub data…':failure
-  if(p==='saved') view.innerHTML=title('Saved','Your shortlist for this tab')+(saved.length?cards(saved):'<p class="empty">Save projects and issues from Discover to see them here.</p>')
+  if(p==='saved') view.innerHTML=title('Saved','Your saved projects and issues')+(saved.length?cards(saved):'<p class="empty">Save projects and issues from Discover to see them here.</p>')
   else if(p==='discover') view.innerHTML=title('Discover','Active projects to try and unassigned issues to build. Updated hourly while open.','<div class="actions"><select aria-label="Topic" '+(discovering?'disabled':'')+'>'+topics.map(t=>'<option '+(topic===t?'selected':'')+'>'+t+'</option>').join('')+'</select><button id="more">↻ Refresh</button></div>')+(discovering?'<p class="empty">Searching GitHub…</p>':ideas.length?cards(ideas):'<p class="empty">No matches. Try another topic.</p>')
-  else if(p==='repos') library({extras,api,escape,github,link,title,view,user,repos,render})
+  else if(p==='repos') library({sync,extras,api,escape,github,link,title,view,user,repos,render})
   else if(p==='activity') view.innerHTML=title('Activity','Latest seven days')+'<section>'+chart()+'</section><section>'+(commits.map(c=>'<a class="item" href="'+escape(c.url)+'">'+escape(c.repo+' · '+c.message)+'</a>').join('')||'No recent commits')+'</section>'
   else view.innerHTML=daily()
 }
@@ -87,19 +88,24 @@ view.onclick=e=>{
   const i=saved.findIndex(s=>s.url===url)
   if(i>=0)saved.splice(i,1)
   else saved.push(ideas.find(s=>s.url===url)||{url,name:url.split('/').pop(),kind:'Repository'})
-  render()
+  sync();render()
 }
-view.onchange=e=>{if(page()==='discover'&&e.target.matches('select')){topic=e.target.value;discover()}}
+view.onchange=e=>{if(page()==='discover'&&e.target.matches('select')){topic=e.target.value;sync();discover()}}
 view.oninput=e=>{if(e.target.id==='search')document.querySelectorAll('.card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'':'none')}
 $('#settings').onclick=()=>{$('dialog input').value=user;$('dialog').showModal()}
 $('#cancel').onclick=()=>$('dialog').close()
-$('form').onsubmit=e=>{e.preventDefault();user=$('dialog input').value; saved.length=0; extras.length=0; repos=[]; commits=[]; $('dialog').close();load()}
+$('form').onsubmit=e=>{e.preventDefault();user=$('dialog input').value; saved.length=0; extras.length=0; sync(); repos=[]; commits=[]; $('dialog').close();load()}
 window.onhashchange=()=>{render();if(page()==='discover'&&!ideas.length)discover()}
-load()
-discover()
-setInterval(()=>{discover(true)},3600000)
-
-
-
-
-
+function sync(){
+ const fields=['id','name','full_name','language','default_branch','pushed_at','archived','open_issues_count','size']
+ return save({user,topic,saved,extras:extras.map(r=>Object.fromEntries(fields.map(k=>[k,r[k]])))})
+}
+export function boot(prefs){
+ if(/^[a-z0-9-]{1,39}$/i.test(prefs.user))user=prefs.user
+ if(topics.includes(prefs.topic))topic=prefs.topic
+ if(Array.isArray(prefs.saved))saved.push(...prefs.saved.filter(i=>/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+(\/issues\/\d+)?$/.test(i?.url)))
+ if(Array.isArray(prefs.extras))extras.push(...prefs.extras.filter(r=>Number.isSafeInteger(r?.id)&&/^[\w.-]+\/[\w.-]+$/.test(r.full_name)&&typeof r.name==='string'))
+ load()
+ discover()
+ setInterval(()=>discover(true),3600000)
+}

@@ -44,3 +44,9 @@ summary{cursor:pointer;font-weight:600;margin-bottom:12px}
 .chart{background:repeating-linear-gradient(to top,#dde3ef 0 1px,transparent 1px 25%)}
 @media(max-width:1050px){header{position:static;width:100%;display:flex;padding:12px}strong{margin:0}nav{display:flex;order:3;width:100%;overflow:auto;white-space:nowrap}nav a,#settings{width:auto;font-size:15px;padding:8px}main{margin:0;padding:15px}nav a:before{display:none}}
 @media(max-width:760px){.record.head{display:none}.record{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;padding:14px 8px}.project,.tools input{flex-basis:100%}.issues:after{content:" open"}.tools select{min-width:0;flex:1 1 40%;padding:8px}.file{grid-template-columns:41% 29% 27%;font-size:12px;padding:9px 0}.file em{font-size:11px;padding:3px}.title p{font-size:15px}h1{font-size:30px}.title{gap:10px}.tools{margin:18px 0}.row h2{overflow-wrap:anywhere;max-width:100%}}
+body.locked{display:grid;place-items:center;background:#f4f7ff;padding:16px}
+.locked>:not(#login),body:not(.locked) #login{display:none}
+#login{display:grid;gap:20px;width:min(460px,100%);padding:clamp(20px,5vw,42px);box-shadow:0 12px 60px #1525910c}
+#login strong{margin:0;color:#123fc3}
+#login-status:empty{display:none}
+#logout{margin:10px}
