@@ -1,0 +1,46 @@
+:root{color-scheme:light;--line:#dce1eb;--sub:#49516a;--violet:#073ecf}
+body{background:white;color:#101525;font:16px/1.45 "Segoe UI",sans-serif}
+header{position:fixed;inset:0 auto 0 0;width:clamp(200px,17vw,265px);padding:24px 10px;background:#f5f7fb;border:0;border-right:1px solid var(--line);display:block;overflow:auto}
+strong{font-size:clamp(17px,1.35vw,22px);margin:0 6px 38px;color:black}
+strong svg,.project svg{color:inherit;flex:none}
+nav{display:grid;gap:6px}
+nav a,#settings{background:none;text-align:left;color:#2e3852;font-size:17px;padding:11px 16px;border:none;width:100%}
+nav a:before,#settings:before{display:inline-block;width:35px;font-size:20px;content:"⚙"}
+nav a:nth-child(1):before{content:"◇"}nav a:nth-child(2):before{content:"⑂"}nav a:nth-child(3):before{content:"∿"}nav a:nth-child(4):before{content:"◎"}nav a:nth-child(5):before{content:"☆"}
+main{margin-left:clamp(200px,17vw,265px);padding:20px 1.2%;max-width:none}
+h1{font-size:36px;line-height:1.1;color:#050813}
+.title{padding:0 1.5%}
+.title p{font-size:18px}
+button,input,select,.btn,dialog,section{background:white;color:#11182b;border-color:#ccd2df;font-size:15px}
+button:hover,.btn:hover,nav a:hover,#settings:hover,.on{background:#edf3ff;color:#063bc9;border-color:#4674ff}
+nav .active,.primary{background:linear-gradient(120deg,#083ce6,#093bce);color:white;padding:11px 20px;font-size:17px}
+a:hover,.empty,#notice:not(:empty){color:#174acf}
+.tools{display:flex;gap:12px;margin:30px 1.5% 24px;align-items:center;flex-wrap:wrap}
+.tools input{flex:1;min-width:160px;margin:0;cursor:text}
+.tools select{flex:.25}
+.tools button{font-size:20px;padding:4px 15px}
+.record,.file{display:grid;grid-template-columns:27% 16% 15% 15% 27%;width:100%;text-align:left;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 2%;overflow-wrap:anywhere;font-size:16px}
+.record>span{min-width:0;padding-right:6px}
+.head{background:#f5f6f9;border:none;color:#333c55;border-radius:6px;padding-block:10px}
+#sort{border:none;background:none;padding:0;text-align:left;font-weight:600;font-size:inherit}
+.selected,.selected:hover{background:#dce7ff;color:#09132a;border-radius:7px}
+.project{display:flex;gap:16px;align-items:center;font-size:17px}
+.project small{display:block;font-size:14px}
+i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+.branch{display:inline-block;border:1px solid #cbd3df;border-radius:7px;background:#ffffff88;padding:4px 9px;font-size:14px}
+em{font:600 14px "Segoe UI";background:#dce8ff;color:#083acb;padding:4px 9px;border-radius:7px}
+.Active{color:#08621a;background:#dcf9de}
+.Inactive{color:#992021;background:#fbecec}
+#detail section{border-radius:8px;padding:18px 14px 30px;box-shadow:0 -6px 12px #17204908}
+#files{margin-top:15px;overflow-wrap:anywhere}
+details{margin:12px 0 24px}
+summary{cursor:pointer;font-weight:600;margin-bottom:12px}
+.file{grid-template-columns:48% 24% 28%;gap:4px;font-size:15px}
+.green{color:#096527}.red{color:#c41229}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+.tiles .record{display:flex;flex-wrap:wrap;gap:12px;border:1px solid var(--line);border-radius:10px;padding:16px}
+.tiles .project{width:100%}
+.icon{background:#e8eeff;color:#1043ca}
+.chart{background:repeating-linear-gradient(to top,#dde3ef 0 1px,transparent 1px 25%)}
+@media(max-width:1050px){header{position:static;width:100%;display:flex;padding:12px}strong{margin:0}nav{display:flex;order:3;width:100%;overflow:auto;white-space:nowrap}nav a,#settings{width:auto;font-size:15px;padding:8px}main{margin:0;padding:15px}nav a:before{display:none}}
+@media(max-width:760px){.record.head{display:none}.record{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;padding:14px 8px}.project,.tools input{flex-basis:100%}.issues:after{content:" open"}.tools select{min-width:0;flex:1 1 40%;padding:8px}.file{grid-template-columns:41% 29% 27%;font-size:12px;padding:9px 0}.file em{font-size:11px;padding:3px}.title p{font-size:15px}h1{font-size:30px}.title{gap:10px}.tools{margin:18px 0}.row h2{overflow-wrap:anywhere;max-width:100%}}

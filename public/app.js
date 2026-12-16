@@ -1,3 +1,4 @@
+import {library} from './library.js'
 const $ = s => document.querySelector(s)
 const view = $('#view'), notice = $('#notice')
 const user = localStorage.user || 'Bumblebee-byte'
@@ -7,7 +8,7 @@ const ago = n => {const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()
 const days = Array.from({length:7},(_,i)=>ago(6-i))
 const saved = JSON.parse(localStorage.getItem('pins:'+user)||'[]')
 let repos=[], commits=[], ideas=[], topic=localStorage.topic||'developer-tools', loading=true, failure='', discovering=false, discoveryError=''
-const page = () => location.hash.slice(1)||'today'
+const page = () => location.hash.slice(1)||'repos'
 const github = (r,suffix='') => 'https://github.com/'+r.full_name.split('/').map(encodeURIComponent).join('/')+suffix
 const link = (url,label) => '<a class="btn" rel="noopener" target="_blank" href="'+escape(url)+'">'+escape(label)+' ↗</a>'
 const title = (name,subtitle,extra='') => '<div class="title"><div><h1>'+name+'</h1><p>'+escape(subtitle)+'</p></div>'+extra+'</div>'
@@ -74,7 +75,8 @@ function render(){
   notice.textContent=p==='discover'?discoveryError:p==='saved'?'':loading?'Syncing public GitHub data…':failure
   if(p==='saved') view.innerHTML=title('Saved','Your shortlist on this device')+(saved.length?cards(saved):'<p class="empty">Save projects and issues from Discover to see them here.</p>')
   else if(p==='discover') view.innerHTML=title('Discover','Active projects to try and unassigned issues to build. Updated hourly while open.','<div class="actions"><select aria-label="Topic" '+(discovering?'disabled':'')+'>'+topics.map(t=>'<option '+(topic===t?'selected':'')+'>'+t+'</option>').join('')+'</select><button id="more">↻ Refresh</button></div>')+(discovering?'<p class="empty">Searching GitHub…</p>':ideas.length?cards(ideas):'<p class="empty">No matches. Try another topic.</p>')
-  else if(p==='repos') view.innerHTML=title('Repositories','Up to 100 public repositories · newest pushes first')+'<input id="search" aria-label="Filter repositories" placeholder="Filter by name or language">'+cards(repos.map(r=>({kind:r.language||'Git',name:r.name,desc:r.description,info:r.default_branch+' · ★ '+r.stargazers_count,url:github(r)})))
+  else if(p==='repos') library({api,escape,github,link,title,view,user,repos,render})
+  else if(p==='activity') view.innerHTML=title('Activity','Latest seven days')+'<section>'+chart()+'</section><section>'+(commits.map(c=>'<a class="item" href="'+escape(c.url)+'">'+escape(c.repo+' · '+c.message)+'</a>').join('')||'No recent commits')+'</section>'
   else view.innerHTML=daily()
 }
 view.onclick=e=>{
@@ -87,7 +89,7 @@ view.onclick=e=>{
   else saved.push(ideas.find(s=>s.url===url)||{url,name:url.split('/').pop(),kind:'Repository'})
   localStorage.setItem('pins:'+user,JSON.stringify(saved)); render()
 }
-view.onchange=e=>{if(e.target.matches('select')){topic=localStorage.topic=e.target.value;discover()}}
+view.onchange=e=>{if(page()==='discover'&&e.target.matches('select')){topic=localStorage.topic=e.target.value;discover()}}
 view.oninput=e=>{if(e.target.id==='search')document.querySelectorAll('.card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'':'none')}
 $('#settings').onclick=()=>{$('dialog input').value=user;$('dialog').showModal()}
 $('#cancel').onclick=()=>$('dialog').close()
@@ -96,5 +98,6 @@ window.onhashchange=()=>{render();if(page()==='discover'&&!ideas.length)discover
 load()
 discover()
 setInterval(()=>{discover(true)},3600000)
+
 
 

@@ -6,7 +6,7 @@ import {createServer} from 'node:http'
 import {setTimeout as wait} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 const server=createServer((req,res)=>{
- const file={'/':'index.html','/style.css':'style.css','/app.js':'app.js'}[req.url]
+ const file={'/':'index.html','/style.css':'style.css','/app.js':'app.js','/library.js':'library.js','/light.css':'light.css'}[req.url]
  if(!file)return res.writeHead(404).end()
  res.setHeader('Content-Type',file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html')
  res.end(readFileSync('public/'+file))
@@ -25,12 +25,16 @@ try{
    ws.send(JSON.stringify({id:++id,method,params}))
  })}
  const run=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value
- await call('Page.navigate',{url:'http://127.0.0.1:'+server.address().port})
+ await call('Page.navigate',{url:process.env.SITE||'http://127.0.0.1:'+server.address().port})
  await wait(1500)
  for(let i=0;i<45;i++){if(await run("document.querySelector('h1') && !document.querySelector('#notice').innerText.includes('Syncing')"))break;await wait(400)}
  console.log(await run('document.body.innerText.slice(0,400)'))
  await run("location.hash='repos'");await wait(350)
- assert.ok(await run("document.querySelectorAll('.card').length"))
+ assert.ok(await run("document.querySelectorAll('[data-id]').length"))
+await run("document.querySelector('#tiles').click();document.querySelector('#list').click();document.querySelector('[data-id]').click()")
+for(let i=0;i<30;i++){if(await run("document.querySelector('.file')"))break;await wait(300)}
+console.log(await run("document.querySelector('#files').innerText.slice(0,150)"))
+assert.ok(await run("document.querySelector('.file')"))
  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
  for(const page of ['today','repos','discover']){
    await run("location.hash='"+page+"'");await wait(500)
@@ -47,3 +51,4 @@ try{
  console.log('Passed')
  ws.close()
 }finally{chrome.kill();server.close()}
+
