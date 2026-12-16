@@ -1,17 +1,44 @@
 # RepoViewfinder
 
-A browser dashboard for public GitHub projects. Open Workspace for recent commits, open work and repositories without a push for 30 days. Choose Settings to change the public username. This does not sign you into GitHub.
+[Open the live dashboard](https://repoviewfinder.vercel.app) · [Discover projects](https://repoviewfinder.vercel.app/#discover) · [Report an issue](https://github.com/Bumblebee-byte/RepoViewfinder/issues)
 
-## Discovery
+RepoViewfinder brings public GitHub repositories, recent changes and contribution ideas into one browser tab. Pick a repository to see the files changed in its latest commit, or browse open issues when you want something new to build.
 
-Choose a topic in Discover. Try lists active repositories with at least six stars. Build lists recently updated unassigned issues tagged good first issue that mention the search term. Review the issue before volunteering. Save keeps a shortlist per account on this device. Discovery refreshes hourly while the page is running. Background tabs can be throttled.
+[![Repository list and latest commit with file-level additions and deletions](preview.png)](https://repoviewfinder.vercel.app)
 
-## Run
+## Explore a workspace
 
-Serve public/ with any static HTTP server. On Vercel use the included vercel.json and no build command. No API secrets or dependencies are needed. To run the live browser test with Node 24 and Chrome on Windows, run `node smoke.mjs` in this directory. Set CHROME to override the executable path.
+1. Open **Settings** and enter a public GitHub username. The demo starts with `Bumblebee-byte`.
+2. In **Repositories**, filter by language, default branch or status. Use **Add Repository** to include a public project from another owner.
+3. Select a row to inspect its latest commit. **Full history** opens GitHub and **Open in Editor** opens github.dev.
+4. Check **Workspace** for open issues, pull requests and projects with no pushes in 30 days. **Activity** charts the past seven days.
 
-## Coverage
+## Find something to build
 
-The dashboard requests up to 100 repositories and checks up to 100 commits per default branch in the ten most recently pushed repositories. Counts include all authors. GitHub responses are cached locally for 15 minutes for review and one hour for discovery. Refresh bypasses the cache and consumes GitHub API requests. Unauthenticated GitHub limits apply. The site cannot see uncommitted files, local branches, private repositories or unpushed changes. Links open GitHub for review. No write access is requested.
+Choose a topic in **Discover**. **Try** shows repositories with at least six stars and a push in the last 30 days. **Build** searches for unassigned, open issues labeled `good first issue` updated within 14 days. Read the issue and contribution guidelines before starting work.
 
+Save a project or issue to revisit it under **Saved**. Discovery refreshes hourly while the page is running. Browsers may pause background tabs.
 
+## Run locally
+
+The site uses HTML, CSS and JavaScript modules. No build step, API key or package installation is required. With Git and Python 3 installed, run
+
+```sh
+git clone https://github.com/Bumblebee-byte/RepoViewfinder.git
+cd RepoViewfinder
+python -m http.server 8000 --bind 127.0.0.1 --directory public
+```
+
+Visit [localhost:8000](http://localhost:8000). Any static server serving the `public/` directory also works.
+
+## Test and deploy
+
+Run `node smoke.mjs` from the repository root with Node.js 24 and Chrome installed. Set `CHROME` to the browser executable if it is outside the default Windows installation path. The test uses live GitHub responses and checks repository details, mobile layout, discovery and saving.
+
+For Vercel, import this repository as a static project with no build command. [vercel.json](vercel.json) sets the output directory to `public` and defines the security headers.
+
+## Data and limits
+
+- The browser reads the public GitHub REST API directly. Private repositories, uncommitted files and unpushed changes are outside its scope.
+- The workspace loads up to 100 repositories. Activity includes all authors on the default branches of the ten most recently pushed repositories, up to 100 commits per repository.
+- Preferences, saved items and cached responses stay in the current browser. Review data is cached for 15 minutes and discovery for one hour. Repeated refreshes can hit GitHub's unauthenticated rate limits.
